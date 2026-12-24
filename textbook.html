@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-store, must-revalidate">
+<title>小学课文 - 今日看什么</title>
+<style>
+  html { font-size: 20px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #1a1a1a;
+         font-family: "Microsoft YaHei", "微软雅黑", "PingFang SC", sans-serif;
+         line-height: 1.6; -webkit-text-size-adjust: 100%; }
+  a { color: inherit; text-decoration: none; }
+  .page-head { background: #b0202e; color: #fff; padding: 0.55rem 1rem 0.65rem; }
+  .page-head-inner { max-width: 1080px; margin: 0 auto; }
+  .back { display: inline-block; font-size: 0.78rem; color: #ffe8a8; margin-bottom: 0.2rem; }
+  .page-title { font-size: 1.5rem; font-weight: 800; line-height: 1.2; letter-spacing: 0.03em;
+                display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+  .page-title-tag { font-size: 0.82rem; font-weight: 400; color: #f6e3e6; letter-spacing: 0; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0.5rem 1rem 1.5rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; margin: 0.2rem 0 0.35rem; width: 100%; }
+  .fgroup { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; max-width: 100%; min-width: 0; }
+  .lesson > div:nth-child(2) { min-width: 0; }
+  body { overflow-x: hidden; }
+  .flabel { font-size: 0.78rem; color: #666; margin-right: 0.1rem; }
+  .chip { min-width: 2rem; padding: 0.3rem 0.5rem; border: 1px solid #999; border-radius: 0.4rem;
+          background: #fff; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+  .chip.on { background: #b0202e; color: #fff; border-color: #b0202e; }
+  .search { flex: 1 1 10rem; min-width: 8rem; padding: 0.35rem 0.6rem; border: 1px solid #bbb;
+            border-radius: 0.4rem; font-size: 0.85rem; font-family: inherit; }
+  .meta { font-size: 0.76rem; color: #666; border-bottom: 1px solid #e5e5e5; padding-bottom: 0.35rem; margin-bottom: 0.5rem; }
+  .unit { margin: 0.7rem 0 0.9rem; }
+  .unit-name { font-size: 0.92rem; font-weight: 800; color: #b0202e; border-left: 0.22rem solid #b0202e;
+               padding-left: 0.45rem; margin-bottom: 0.35rem; }
+  .lesson { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: 0.5rem; align-items: start;
+            padding: 0.45rem 0.2rem; border-bottom: 1px solid #eee; }
+  .lesson:hover { background: #fff9e8; }
+  .num { width: 2.1rem; height: 2.1rem; border-radius: 50%; background: #f6e3e6; color: #8a1422;
+         display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; }
+  .ltitle { font-size: 0.95rem; font-weight: 800; line-height: 1.35; }
+  .tag { display: inline-block; font-size: 0.68rem; font-weight: 700; color: #8a4b00; background: #fff3bd;
+         border-radius: 0.2rem; padding: 0 0.28rem; margin-left: 0.3rem; vertical-align: 0.1rem; }
+  .lsum { font-size: 0.78rem; color: #555; line-height: 1.45; margin-top: 0.1rem; }
+  .link { font-size: 0.78rem; color: #b0202e; font-weight: 800; white-space: nowrap; padding-top: 0.25rem; }
+  .empty { padding: 2rem 0; text-align: center; color: #666; font-size: 0.9rem; }
+  .foot { font-size: 0.72rem; color: #777; line-height: 1.5; border-top: 1px solid #eee;
+          padding-top: 0.5rem; margin-top: 1rem; }
+  /* 报头导引：教育心语（按日轮换，可手动换一句） */
+  .motto-bar { display: flex; align-items: flex-start; gap: 0.45rem; margin-top: 0.45rem;
+               border-top: 1px solid rgba(255,255,255,0.3); padding-top: 0.42rem; }
+  .motto-mark { flex: 0 0 auto; font-family: "SimSun", "宋体", serif; font-size: 1.5rem;
+                line-height: 1; color: #ffd77a; }
+  .motto-txt { flex: 1 1 auto; min-width: 0; font-family: "KaiTi", "STKaiti", "SimSun", "宋体", serif;
+               font-size: 0.95rem; line-height: 1.5; color: #ffe8a8; letter-spacing: 0.02em; }
+  .motto-line { display: flex; align-items: baseline; justify-content: space-between;
+                gap: 0.5rem; margin-top: 0.12rem; }
+  .motto-by { font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+              font-size: 0.7rem; color: #f2d2d6; letter-spacing: 0; }
+  .motto-next { flex: 0 0 auto; font-family: inherit; font-size: 0.7rem; color: #ffe8a8;
+                background: transparent; border: 1px solid rgba(255,232,168,0.6); border-radius: 0.9rem;
+                padding: 0.12rem 0.55rem; cursor: pointer; }
+  .motto-next:hover { background: rgba(255,232,168,0.16); }
+  /* 教育思想专栏：给家长与爱教育的人 */
+  .edu { margin: 1.15rem 0 0.5rem; border-top: 0.16rem solid #b0202e; padding-top: 0.55rem; }
+  .edu-head { font-size: 1.02rem; font-weight: 800; color: #8a1422; }
+  .edu-head span { font-size: 0.76rem; font-weight: 400; color: #777; margin-left: 0.45rem; }
+  .edu-intro { font-size: 0.8rem; color: #555; line-height: 1.6; margin: 0.3rem 0 0.5rem; }
+  .edu-topics { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.45rem; }
+  .edu-topics button { font-family: inherit; font-size: 0.78rem; padding: 0.24rem 0.6rem;
+                       border: 1px solid #ccc; border-radius: 0.35rem; background: #fff; cursor: pointer; }
+  .edu-topics button.on { background: #b0202e; color: #fff; border-color: #b0202e; }
+  .q { display: flex; gap: 0.45rem; align-items: baseline; padding: 0.42rem 0.1rem;
+       border-top: 1px solid #eee; }
+  .q-mark { flex: 0 0 auto; font-family: "SimSun", "宋体", serif; font-size: 1.05rem;
+            color: #c9a227; line-height: 1.2; }
+  .q-body { flex: 1 1 auto; min-width: 0; }
+  .q-text { font-family: "KaiTi", "STKaiti", "SimSun", "宋体", serif;
+            font-size: 0.95rem; line-height: 1.5; color: #222; }
+  .q-by { font-size: 0.72rem; color: #888; margin-top: 0.12rem; }
+  .edu-more { font-family: inherit; font-size: 0.78rem; color: #b0202e; font-weight: 700;
+              background: none; border: 0; cursor: pointer; padding: 0.5rem 0.1rem 0.1rem; }
+  .edu-note { font-size: 0.7rem; color: #999; margin-top: 0.4rem; line-height: 1.5; }
+  @media (max-width: 700px) {
+    html { font-size: 19px; }
+    .page-head { padding: 0.5rem 0.8rem 0.6rem; }
+    .wrap { padding: 0.45rem 0.8rem 1rem; }
+    .page-title { font-size: 1.35rem; }
+    .filters { display: block; }
+    .fgroup { width: 100%; margin-bottom: 0.35rem; }
+    .chip { min-width: 0; padding: 0.3rem 0.55rem; font-size: 0.82rem; }
+    .search { width: 100%; }
+    .lesson { grid-template-columns: 1.9rem minmax(0, 1fr); gap: 0.4rem; }
+    .link { grid-column: 2; padding-top: 0; }
+    .num { width: 1.85rem; height: 1.85rem; font-size: 0.82rem; }
+  }
+</style>
+</head>
+<body>
+<header class="page-head">
+  <div class="page-head-inner">
+    <a class="back" href="index.html">← 返回今日看什么</a>
+    <div class="page-title">小学课文<span class="page-title-tag">统编版语文</span></div>
+    <div class="motto-bar">
+      <div class="motto-mark">“</div>
+      <div class="motto-txt">
+        <span id="mottoMain">教育是灵魂工程。</span>
+        <span class="motto-line"><span class="motto-by" id="mottoBy">—— 教育格言</span><button class="motto-next" id="mottoNext" type="button">换一句 ›</button></span>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="filters">
+    <div class="fgroup" id="gradeBox"><span class="flabel">年级</span></div>
+    <div class="fgroup" id="bookBox"><span class="flabel">册次</span></div>
+    <input class="search" id="kw" type="search" placeholder="输入课文标题查找" aria-label="输入课文标题查找">
+  </div>
+  <div class="meta" id="meta"></div>
+  <div id="list"></div>
+  <section class="edu">
+    <div class="edu-head">教育思想<span>给家长与爱教育的人</span></div>
+    <div class="edu-intro" id="eduIntro"></div>
+    <div class="edu-topics" id="eduTopics"></div>
+    <div id="qList"></div>
+    <button class="edu-more" id="eduMore" type="button">再看几条 ↓</button>
+    <div class="edu-note" id="eduNote"></div>
+  </section>
+  <div class="foot" id="foot"></div>
+</div>
+<script src="primary-chinese.js"></script>
+<script src="edu-thoughts.js"></script>
+<script>
+(function(){
+  var D = window.PRIMARY_CHINESE;
+  if (!D || !D.books) return;
+  var state = { grade: 1, book: "上", kw: "" };
+  var gradeBox = document.getElementById("gradeBox");
+  var bookBox = document.getElementById("bookBox");
+  var list = document.getElementById("list");
+  var meta = document.getElementById("meta");
+  var foot = document.getElementById("foot");
+  var kw = document.getElementById("kw");
+  [1,2,3,4,5,6].forEach(function(g){
+    var b = document.createElement("button");
+    b.className = "chip"; b.textContent = g + "年级"; b.dataset.grade = g;
+    b.onclick = function(){ state.grade = g; render(); };
+    gradeBox.appendChild(b);
+  });
+  ["上","下"].forEach(function(x){
+    var b = document.createElement("button");
+    b.className = "chip"; b.textContent = x + "册"; b.dataset.book = x;
+    b.onclick = function(){ state.book = x; render(); };
+    bookBox.appendChild(b);
+  });
+  kw.oninput = function(){ state.kw = kw.value.trim(); render(); };
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function render(){
+    gradeBox.querySelectorAll("[data-grade]").forEach(function(b){ b.classList.toggle("on", +b.dataset.grade === state.grade); });
+    bookBox.querySelectorAll("[data-book]").forEach(function(b){ b.classList.toggle("on", b.dataset.book === state.book); });
+    var bk = D.books.filter(function(x){ return x.grade === state.grade && x.book === state.book; })[0];
+    if (!bk) { list.innerHTML = '<div class="empty">这一册的目录还没有整理好。</div>'; return; }
+    var total = 0, shown = 0;
+    bk.units.forEach(function(u){ total += u.lessons.length; });
+    list.innerHTML = "";
+    bk.units.forEach(function(u){
+      var lessons = u.lessons.filter(function(l){
+        if (!state.kw) return true;
+        return (l.title + " " + l.children.join(" ")).indexOf(state.kw) >= 0;
+      });
+      if (!lessons.length) return;
+      shown += lessons.length;
+      var box = el("div","unit");
+      box.appendChild(el("div","unit-name",u.name));
+      lessons.forEach(function(l){
+        var row = el("div","lesson");
+        row.appendChild(el("div","num",String(l.n)));
+        var mid = el("div");
+        var t = el("div","ltitle",l.title);
+        if (l.star) { var s = el("span","tag","略读"); t.appendChild(s); }
+        else if (l.type && l.type !== "课文") { var s2 = el("span","tag",l.type); t.appendChild(s2); }
+        mid.appendChild(t);
+        mid.appendChild(el("div","lsum",l.summary));
+        row.appendChild(mid);
+        var a = el("a","link",l.linkLabel || "去小度看原文 →");
+        a.href = l.url; a.target = "_blank"; a.rel = "noopener";
+        row.appendChild(a);
+        box.appendChild(row);
+      });
+      list.appendChild(box);
+    });
+    meta.textContent = state.grade + "年级" + state.book + "册 · " + bk.edition + " · 共 " + total + " 课" + (state.kw ? "，找到 " + shown + " 课" : "");
+    foot.textContent = "目录来源：" + D.source + "。" + D.note + " " + (D.linkNote || "") + " 本页只做目录与导读，不收录课文全文。";
+  }
+  render();
+})();
+
+/* 教育思想：报头心语按日轮换；专栏按主题翻阅，出处一律照录不伪托 */
+(function(){
+  var E = window.EDU_THOUGHTS;
+  if (!E || !E.quotes || !E.quotes.length) return;
+  var Q = E.quotes;
+  var main = document.getElementById("mottoMain");
+  var by = document.getElementById("mottoBy");
+  var next = document.getElementById("mottoNext");
+  /* 导引只用短句，长句留在下面的专栏里细读 */
+  var pool = Q.filter(function(q){ return q.text.length <= 26; });
+  if (!pool.length) pool = Q;
+  var d = new Date();
+  var seed = d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
+  var idx = seed % pool.length;
+  function showMotto(i){
+    main.textContent = pool[i].text;
+    by.textContent = "—— " + pool[i].by;
+  }
+  showMotto(idx);
+  next.onclick = function(){
+    if (pool.length < 2) return;
+    var n = idx;
+    while (n === idx) n = Math.floor(Math.random() * pool.length);
+    idx = n; showMotto(idx);
+  };
+
+  var topics = document.getElementById("eduTopics");
+  var list = document.getElementById("qList");
+  var more = document.getElementById("eduMore");
+  document.getElementById("eduIntro").textContent = E.intro;
+  document.getElementById("eduNote").textContent = E.note;
+  var cur = E.topics[0].key, limit = 5;
+  E.topics.forEach(function(t){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = t.name; b.dataset.k = t.key;
+    b.onclick = function(){ cur = t.key; limit = 5; renderQ(); };
+    topics.appendChild(b);
+  });
+  function renderQ(){
+    topics.querySelectorAll("button").forEach(function(b){
+      b.classList.toggle("on", b.dataset.k === cur);
+    });
+    var arr = Q.filter(function(q){ return q.topic === cur; });
+    list.innerHTML = "";
+    arr.slice(0, limit).forEach(function(q){
+      var row = document.createElement("div"); row.className = "q";
+      var mark = document.createElement("div"); mark.className = "q-mark"; mark.textContent = "“";
+      var body = document.createElement("div"); body.className = "q-body";
+      var txt = document.createElement("div"); txt.className = "q-text"; txt.textContent = q.text;
+      var src = document.createElement("div"); src.className = "q-by"; src.textContent = "—— " + q.by;
+      body.appendChild(txt); body.appendChild(src);
+      row.appendChild(mark); row.appendChild(body);
+      list.appendChild(row);
+    });
+    var rest = arr.length - limit;
+    if (rest > 0) {
+      more.style.display = "";
+      more.textContent = "再看几条 ↓（还有 " + rest + " 条）";
+    } else {
+      more.style.display = "none";
+      more.textContent = "";
+    }
+  }
+  more.onclick = function(){ limit += 5; renderQ(); };
+  renderQ();
+})();
+</script>
+</body>
+</html>

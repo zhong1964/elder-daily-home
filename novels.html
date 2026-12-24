@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>看小说 · 今日看什么</title>
+<style>
+  :root{
+    --ink:#1d1a16;
+    --ink-soft:#5d564c;
+    --paper:#fbf7ef;
+    --paper-2:#fffdf8;
+    --line:#e2d8c6;
+    --red:#b3261e;
+    --gold:#8a5a12;
+    --fs:1.18rem;          /* 正文基准字号，三档切换 */
+    --rd-w:44rem;          /* 正文宽度，太宽费眼 */
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    font-size:1.05rem; line-height:1.7;
+  }
+
+  /* ---------- 顶栏 ---------- */
+  #bar{
+    position:sticky; top:0; z-index:30;
+    display:flex; align-items:center; gap:.6rem;
+    padding:.5rem .9rem;
+    background:rgba(251,247,239,.96);
+    border-bottom:2px solid var(--line);
+    backdrop-filter:saturate(1.2) blur(4px);
+  }
+  #bar .back{
+    flex:none; text-decoration:none; color:var(--ink);
+    border:2px solid var(--ink); border-radius:.5rem;
+    padding:.34rem .7rem; font-size:1rem; font-weight:700;
+    background:#fff;
+  }
+  #bar .back:active{ background:#f0e8d8; }
+  #barTitle{
+    flex:1; font-size:1.16rem; font-weight:800; letter-spacing:.04em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .tools{ display:flex; gap:.4rem; flex:none; }
+  .tools button{
+    font:inherit; font-weight:700; font-size:.95rem;
+    padding:.34rem .62rem; border-radius:.5rem; cursor:pointer;
+    border:2px solid var(--ink); background:#fff; color:var(--ink);
+  }
+  .tools button:active{ background:#f0e8d8; }
+  .tools button.on{ background:var(--red); border-color:var(--red); color:#fff; }
+
+  /* ---------- 书架 ---------- */
+  #shelf{ max-width:60rem; margin:0 auto; padding:1rem .9rem 3rem; }
+  .resume{
+    display:none; width:100%; text-align:left; cursor:pointer;
+    font:inherit; font-size:1.1rem; font-weight:800;
+    padding:.95rem 1.1rem; margin:0 0 1.1rem;
+    border:3px solid var(--red); border-radius:.9rem;
+    background:#fff6f2; color:var(--red);
+  }
+  .resume.show{ display:block; }
+  .resume small{ display:block; font-weight:500; font-size:.92rem; color:var(--ink-soft); margin-top:.2rem; }
+
+  .shelf-h{ font-size:1.3rem; font-weight:800; margin:.2rem 0 .9rem; }
+  .shelf-h span{ font-size:.95rem; font-weight:500; color:var(--ink-soft); margin-left:.5rem; }
+
+  .shelf-grid{
+    display:grid; gap:.9rem; align-items:stretch;
+    grid-template-columns:repeat(auto-fill,minmax(21rem,1fr));
+  }
+  .bk{
+    display:flex; flex-direction:column; gap:.55rem;
+    height:100%;
+    text-align:left; cursor:pointer; font:inherit;
+    background:var(--paper-2); border:2px solid var(--line);
+    border-radius:.9rem; padding:.85rem .9rem;
+    color:var(--ink);
+  }
+  .bk:active{ background:#f4ecdc; }
+  .bk-top{ display:flex; gap:.7rem; align-items:flex-start; }
+  .bk-cover{
+    flex:none; width:3rem; height:4.1rem; border-radius:.28rem;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Songti SC","SimSun",serif; font-weight:700;
+    font-size:1.32rem; color:#fff6e2; letter-spacing:.05em;
+    writing-mode:vertical-rl; text-orientation:upright;
+    background:linear-gradient(160deg,#8c1d18,#b3261e 55%,#7d1a15);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.18), 0 2px 6px rgba(0,0,0,.16);
+  }
+  .bk-main{ flex:1; min-width:0; }
+  /* 一句话钩子：卡片上最大的字，先看这个 */
+  .bk-hook{
+    font-size:1.16rem; font-weight:800; line-height:1.46;
+    color:#7f1a13; letter-spacing:.01em;
+  }
+  .bk-meta{ font-size:.82rem; color:var(--ink-soft); margin-top:.34rem; }
+  .bk-go{
+    display:inline-flex; align-items:center; gap:.24rem;
+    margin-top:.4rem; font-size:.92rem; font-weight:800; color:#b3261e;
+  }
+  .bk-picks{
+    display:grid; grid-template-columns:1fr 1fr; gap:.36rem;
+    padding-top:.55rem; border-top:1px dashed #dccdb1;
+  }
+  .bk-pick{
+    display:flex; align-items:baseline; gap:.26rem;
+    text-align:left; font:inherit; cursor:pointer;
+    font-size:.88rem; line-height:1.3; color:#4a4035;
+    background:#fffdf7; border:1px solid #e2d3b4; border-radius:.4rem;
+    padding:.34rem .42rem;
+  }
+  .bk-pick:active{ background:#f6ead3; }
+  .bk-pick b{ flex:none; font-size:.74rem; color:#b3261e; font-weight:800; }
+  .bk-pick span{ min-width:0; }
+  .bk-foot{
+    display:flex; justify-content:flex-end; margin-top:.1rem;
+  }
+  .bk-from{
+    font:inherit; cursor:pointer; background:none; border:0;
+    font-size:.82rem; color:#8a7f70; text-decoration:underline;
+    text-underline-offset:.18em; padding:.1rem 0;
+  }
+  .bk-cat{
+    display:inline-block; font-size:.78rem; font-weight:700;
+    color:var(--gold); background:#f7ecd6; border:1px solid #e4cf9f;
+    border-radius:.3rem; padding:.05rem .38rem; margin-right:.35rem;
+  }
+
+  /* ---------- 阅读区 ---------- */
+  #reader{ display:none; }
+  #reader.show{ display:block; }
+  #rdHead{
+    max-width:var(--rd-w); margin:0 auto; padding:1.1rem .1rem .4rem;
+    text-align:center;
+  }
+  #rdChName{
+    font-family:"Songti SC","SimSun",serif;
+    font-size:1.24rem; font-weight:700; color:var(--red); letter-spacing:.06em;
+  }
+  #rdBookName{ font-size:.9rem; color:var(--ink-soft); }
+  #rdBody{
+    max-width:var(--rd-w); margin:0 auto; padding:0 1.6rem 5.2rem;
+    font-family:"Songti SC","SimSun","Noto Serif CJK SC",serif;
+    font-size:var(--fs); line-height:2.05; color:#191614;
+    text-align:justify;
+  }
+  #rdBody p{ margin:0 0 .86em; }
+  #rdBody p.thead{
+    text-align:center; font-weight:700; color:var(--red);
+    margin:.4em 0 1.1em; letter-spacing:.08em;
+  }
+
+  .rd-nav{
+    position:sticky; bottom:0; z-index:20;
+    display:flex; gap:.5rem; justify-content:center;
+    max-width:var(--rd-w); margin:0 auto;
+    padding:.7rem .4rem calc(.9rem + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(251,247,239,0),rgba(251,247,239,.97) 32%);
+  }
+  .rd-nav button{
+    font:inherit; font-weight:800; font-size:1.05rem; cursor:pointer;
+    padding:.72rem 1.15rem; border-radius:.65rem;
+    border:2px solid var(--ink); background:#fff; color:var(--ink);
+    min-width:7.4rem;
+  }
+  .rd-nav button:active{ background:#f0e8d8; }
+  .rd-nav button:disabled{ opacity:.35; }
+  .rd-nav #tocBtn{ min-width:5rem; border-color:var(--red); color:var(--red); }
+
+  /* ---------- 目录层 ---------- */
+  #toc{
+    position:fixed; inset:0; z-index:50; display:none;
+    background:var(--paper); overflow:auto;
+  }
+  #toc.show{ display:block; }
+  .toc-bar{
+    position:sticky; top:0; display:flex; align-items:center; gap:.6rem;
+    padding:.6rem .9rem; background:rgba(251,247,239,.97);
+    border-bottom:2px solid var(--line);
+  }
+  .toc-bar h3{ margin:0; flex:1; font-size:1.12rem; }
+  .toc-bar button{
+    font:inherit; font-weight:800; font-size:1rem; cursor:pointer;
+    padding:.4rem .8rem; border-radius:.5rem; border:2px solid var(--ink);
+    background:#fff; color:var(--ink);
+  }
+  #tocList{
+    display:grid; gap:.45rem; padding:.9rem;
+    grid-template-columns:repeat(auto-fill,minmax(8.6rem,1fr));
+  }
+  #tocList button{
+    font:inherit; font-size:1rem; font-weight:600; cursor:pointer;
+    padding:.66rem .5rem; border-radius:.55rem; text-align:center;
+    border:1.5px solid var(--line); background:#fff; color:var(--ink);
+  }
+  #tocList button.cur{ border-color:var(--red); color:var(--red); font-weight:800; background:#fff5f2; }
+  #tocList button:active{ background:#f4ecdc; }
+
+  @media (max-width:640px){
+    :root{ --fs:1.12rem; }
+    #barTitle{ font-size:1.02rem; }
+    .tools button{ padding:.3rem .46rem; font-size:.88rem; }
+    #rdBody{ padding:0 1.05rem 5rem; }
+    .rd-nav button{ min-width:0; flex:1; padding:.7rem .4rem; font-size:.96rem; }
+    .rd-nav #tocBtn{ min-width:0; flex:.7; }
+    .shelf-grid{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header id="bar">
+  <a class="back" id="backHome" href="elder-homepage.html">← 回首页</a>
+  <div id="barTitle">看小说</div>
+  <div class="tools">
+    <button id="fsDown" type="button" title="字小一点">字小</button>
+    <button id="fsUp" type="button" title="字大一点">字大</button>
+    <button id="speak" type="button" title="念给我听">朗读</button>
+  </div>
+</header>
+
+<main id="shelf">
+  <button class="resume" id="resumeBtn" type="button"></button>
+  <div class="shelf-h">书 架<span>都是公版老书，整本都在这儿，不花钱、不联网也能看</span></div>
+  <div class="shelf-grid" id="shelfGrid"></div>
+</main>
+
+<main id="reader">
+  <div id="rdHead">
+    <div id="rdChName"></div>
+    <div id="rdBookName"></div>
+  </div>
+  <article id="rdBody"></article>
+  <div class="rd-nav">
+    <button id="prevCh" type="button">← 上一回</button>
+    <button id="tocBtn" type="button">目录</button>
+    <button id="nextCh" type="button">下一回 →</button>
+  </div>
+</main>
+
+<div id="toc">
+  <div class="toc-bar">
+    <h3 id="tocTitle">目录</h3>
+    <button id="tocClose" type="button">关 闭</button>
+  </div>
+  <div id="tocList"></div>
+</div>
+
+<script src="novels-data-1.js"></script>
+<script src="novels-data-2.js"></script>
+<script src="novels-data-3.js"></script>
+<script src="novels-data-4.js"></script>
+<script src="novels-data-5.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var BOOKS = window.ELDER_BOOKS || [];
+
+  /* ---------- 每本书：一句钩子 + 最抓人的几段（c 是章节下标） ---------- */
+  var GUIDE = {
+    sxwy: {
+      hook: "皇上的亲儿子，被人用一只剥了皮的狸猫换走了",
+      picks: [
+        { c: 0,  t: "狸猫换太子" },
+        { c: 4,  t: "乌盆喊冤" },
+        { c: 38, t: "五鼠闹东京" },
+        { c: 12, t: "白玉堂头回露面" }
+      ]
+    },
+    dzlgz: {
+      hook: "为逗美人笑一回，他把烽火台点了，诸侯白跑一趟，五百年乱世就这么开了头",
+      picks: [
+        { c: 1,   t: "烽火戏诸侯" },
+        { c: 105, t: "荆轲刺秦王" },
+        { c: 71,  t: "伍子胥一夜白头" },
+        { c: 14,  t: "管仲相齐" }
+      ]
+    },
+    rlws: {
+      hook: "范进一听自己中了举，拍着手大笑，当场就疯了",
+      picks: [
+        { c: 2,  t: "范进中举" },
+        { c: 4,  t: "两根灯芯不肯咽气" },
+        { c: 0,  t: "王冕画荷花" },
+        { c: 30, t: "杜少卿散财" }
+      ]
+    },
+    jsty: {
+      hook: "杜十娘攒了满满一箱珠宝，只为跟心上人远走，末了抱着箱子跳了江",
+      picks: [
+        { c: 31, t: "杜十娘怒沉百宝箱" },
+        { c: 27, t: "白娘子永镇雷峰塔" },
+        { c: 23, t: "玉堂春落难逢夫" },
+        { c: 0,  t: "俞伯牙摔琴" }
+      ]
+    },
+    ysmy: {
+      hook: "蒋兴哥出门做买卖，回来才知道老婆已经跟人走了",
+      picks: [
+        { c: 9,  t: "滕大尹鬼断家私" },
+        { c: 26, t: "金玉奴棒打薄情郎" },
+        { c: 0,  t: "蒋兴哥重会珍珠衫" },
+        { c: 39, t: "沈小霞相会出师表" }
+      ]
+    }
+  };
+  var KEY_POS = "elderNovelPos_v1";
+  var KEY_FS = "elderNovelFs_v1";
+  var FS = ["1.06rem", "1.18rem", "1.34rem", "1.52rem"];   /* 四档，老人常常要偏大 */
+  var fsIdx = 1;
+
+  var shelf = document.getElementById("shelf");
+  var reader = document.getElementById("reader");
+  var toc = document.getElementById("toc");
+  var rdBody = document.getElementById("rdBody");
+  var rdChName = document.getElementById("rdChName");
+  var rdBookName = document.getElementById("rdBookName");
+  var barTitle = document.getElementById("barTitle");
+  var tocList = document.getElementById("tocList");
+  var tocTitle = document.getElementById("tocTitle");
+  var prevBtn = document.getElementById("prevCh");
+  var nextBtn = document.getElementById("nextCh");
+  var resumeBtn = document.getElementById("resumeBtn");
+
+  var cur = { book: null, ch: 0 };
+
+  /* ---------- 进度 ---------- */
+  function loadPos() {
+    try { return JSON.parse(localStorage.getItem(KEY_POS) || "null"); } catch (e) { return null; }
+  }
+  function savePos() {
+    if (!cur.book) return;
+    var ratio = 0;
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    if (h > 40) ratio = Math.min(1, Math.max(0, window.pageYOffset / h));
+    try {
+      localStorage.setItem(KEY_POS, JSON.stringify({
+        id: cur.book.id, ch: cur.ch, ratio: ratio, ts: Date.now()
+      }));
+    } catch (e) {}
+  }
+  function findBook(id) {
+    for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === id) return BOOKS[i];
+    return null;
+  }
+
+  /* ---------- 书架 ---------- */
+  function renderShelf() {
+    shelf.style.display = "block";
+    reader.classList.remove("show");
+    barTitle.textContent = "看小说";
+    document.title = "看小说 · 今日看什么";
+
+    var grid = document.getElementById("shelfGrid");
+    grid.innerHTML = "";
+    if (!BOOKS.length) {
+      grid.innerHTML = '<p style="grid-column:1/-1;color:#8a7f70">书还没装进来。把 novels-data-1.js 放到本页旁边即可。</p>';
+    }
+    BOOKS.forEach(function (b) {
+      var g = GUIDE[b.id] || { hook: b.intro, picks: [] };
+      var unit = (b.chapters[0] && b.chapters[0].n.indexOf("卷") >= 0) ? "卷" : "回";
+
+      var card = document.createElement("div");
+      card.className = "bk";
+      card.setAttribute("role", "button");
+      card.tabIndex = 0;
+
+      /* 上半：封面 + 一句钩子 */
+      var top = document.createElement("div");
+      top.className = "bk-top";
+      var cover = document.createElement("div");
+      cover.className = "bk-cover";
+      cover.textContent = b.title.slice(0, 2);
+      var main = document.createElement("div");
+      main.className = "bk-main";
+      var hook = document.createElement("div");
+      hook.className = "bk-hook";
+      hook.textContent = g.hook;
+      var meta = document.createElement("div");
+      meta.className = "bk-meta";
+      meta.innerHTML = '<span class="bk-cat">' + b.cat + "</span>" +
+                       b.title + " · 共 " + b.chapters.length + " " + unit;
+      var go = document.createElement("div");
+      go.className = "bk-go";
+      go.textContent = "点卡片，直接看最抓人那段 →";
+      main.appendChild(hook); main.appendChild(meta); main.appendChild(go);
+      top.appendChild(cover); top.appendChild(main);
+      card.appendChild(top);
+
+      /* 下半：挑一段看 */
+      if (g.picks.length) {
+        var picks = document.createElement("div");
+        picks.className = "bk-picks";
+        g.picks.forEach(function (pk, i) {
+          if (!b.chapters[pk.c]) return;
+          var pb = document.createElement("button");
+          pb.type = "button";
+          pb.className = "bk-pick";
+          var num = document.createElement("b");
+          num.textContent = i + 1;
+          var tx = document.createElement("span");
+          tx.textContent = pk.t;
+          pb.appendChild(num); pb.appendChild(tx);
+          pb.addEventListener("click", function (e) {
+            e.stopPropagation();
+            openBook(b, pk.c, 0);
+          });
+          picks.appendChild(pb);
+        });
+        card.appendChild(picks);
+      }
+
+      /* 从头看 */
+      var foot = document.createElement("div");
+      foot.className = "bk-foot";
+      var from0 = document.createElement("button");
+      from0.type = "button";
+      from0.className = "bk-from";
+      from0.textContent = "或者从头看第一" + unit;
+      from0.addEventListener("click", function (e) {
+        e.stopPropagation();
+        openBook(b, 0, 0);
+      });
+      foot.appendChild(from0);
+      card.appendChild(foot);
+
+      card.addEventListener("click", function () {
+        openBook(b, g.picks.length ? g.picks[0].c : 0, 0);
+      });
+      card.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.click(); }
+      });
+
+      grid.appendChild(card);
+    });
+
+    var p = loadPos();
+    var pb = p && findBook(p.id);
+    if (pb && (p.ch > 0 || p.ratio > 0.02)) {
+      var chName = pb.chapters[p.ch] ? pb.chapters[p.ch].n : pb.chapters[0].n;
+      resumeBtn.innerHTML = "接着上次看：《" + pb.title + "》" + chName +
+        "<small>上次停在这一回，点一下直接翻回去</small>";
+      resumeBtn.classList.add("show");
+      resumeBtn.onclick = function () {
+        openBook(pb, p.ch || 0, p.ratio || 0);
+      };
+    } else {
+      resumeBtn.classList.remove("show");
+      resumeBtn.onclick = null;
+    }
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- 打开一本书 ---------- */
+  function openBook(b, ch, ratio) {
+    cur.book = b;
+    cur.ch = Math.min(Math.max(ch || 0, 0), b.chapters.length - 1);
+    shelf.style.display = "none";
+    reader.classList.add("show");
+    barTitle.textContent = b.title;
+    document.title = b.title + " · 今日看什么";
+    stopSpeak();
+    renderChapter(ratio);
+    writeHash();
+  }
+
+  function renderChapter(ratio) {
+    var b = cur.book;
+    if (!b) return;
+    var c = b.chapters[cur.ch];
+    rdChName.textContent = c.n;
+    var unit = (c.n.indexOf("卷") >= 0) ? "卷" : "回";
+    rdBookName.textContent = b.title + " · " + b.author + "　（共 " + b.chapters.length + " " + unit + "）";
+
+    var html = [];
+    for (var i = 0; i < c.p.length; i++) {
+      var t = c.p[i];
+      var esc = t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      /* "诗曰：""词曰："这类引子居中突出一点 */
+      var cls = /^(诗曰|词曰|诗云|有诗为证)[:：]?$/.test(t) ? ' class="thead"' : "";
+      html.push("<p" + cls + ">" + esc + "</p>");
+    }
+    rdBody.innerHTML = html.join("");
+
+    prevBtn.disabled = cur.ch <= 0;
+    nextBtn.disabled = cur.ch >= b.chapters.length - 1;
+    nextBtn.textContent = cur.ch >= b.chapters.length - 1 ? "已是最后一回" : "下一回 →";
+
+    if (typeof ratio === "number" && ratio > 0.02) {
+      /* 等排版稳定再按比例落位，不然高度还没算出来 */
+      requestAnimationFrame(function () {
+        var h = document.documentElement.scrollHeight - window.innerHeight;
+        window.scrollTo(0, Math.max(0, h * ratio));
+      });
+    } else {
+      window.scrollTo(0, 0);
+    }
+    savePos();
+  }
+
+  function go(ch) {
+    if (!cur.book) return;
+    ch = Math.min(Math.max(ch, 0), cur.book.chapters.length - 1);
+    if (ch === cur.ch) return;
+    cur.ch = ch;
+    stopSpeak();
+    renderChapter(0);
+    closeToc();
+    writeHash();
+  }
+
+  /* ---------- 目录 ---------- */
+  function openToc() {
+    if (!cur.book) return;
+    tocTitle.textContent = "目录 · " + cur.book.title;
+    tocList.innerHTML = "";
+    cur.book.chapters.forEach(function (c, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = c.n;
+      if (i === cur.ch) btn.className = "cur";
+      btn.addEventListener("click", function () { go(i); });
+      tocList.appendChild(btn);
+    });
+    toc.classList.add("show");
+    toc.scrollTop = 0;
+    var curBtn = tocList.querySelector(".cur");
+    if (curBtn) curBtn.scrollIntoView({ block: "center" });
+  }
+  function closeToc() { toc.classList.remove("show"); }
+
+  /* ---------- 翻页 ---------- */
+  prevBtn.addEventListener("click", function () { go(cur.ch - 1); });
+  nextBtn.addEventListener("click", function () { go(cur.ch + 1); });
+  document.getElementById("tocBtn").addEventListener("click", openToc);
+  document.getElementById("tocClose").addEventListener("click", closeToc);
+
+  document.addEventListener("keydown", function (e) {
+    if (toc.classList.contains("show")) {
+      if (e.key === "Escape") closeToc();
+      return;
+    }
+    if (!cur.book) return;
+    if (e.key === "ArrowLeft") go(cur.ch - 1);
+    else if (e.key === "ArrowRight") go(cur.ch + 1);
+  });
+
+  /* ---------- 字号 ---------- */
+  function applyFs() {
+    document.documentElement.style.setProperty("--fs", FS[fsIdx]);
+    document.getElementById("fsDown").disabled = fsIdx <= 0;
+    document.getElementById("fsUp").disabled = fsIdx >= FS.length - 1;
+    try { localStorage.setItem(KEY_FS, String(fsIdx)); } catch (e) {}
+  }
+  document.getElementById("fsUp").addEventListener("click", function () {
+    if (fsIdx < FS.length - 1) { fsIdx++; applyFs(); }
+  });
+  document.getElementById("fsDown").addEventListener("click", function () {
+    if (fsIdx > 0) { fsIdx--; applyFs(); }
+  });
+
+  /* ---------- 朗读 ---------- */
+  var speaking = false, spQueue = [], spIdx = 0;
+  var speakBtn = document.getElementById("speak");
+
+  function canSpeak() {
+    return typeof window.speechSynthesis !== "undefined" &&
+           typeof window.SpeechSynthesisUtterance !== "undefined";
+  }
+  function stopSpeak() {
+    speaking = false;
+    speakBtn.classList.remove("on");
+    speakBtn.textContent = "朗读";
+    if (canSpeak()) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    spQueue = []; spIdx = 0;
+  }
+  function speakNext() {
+    if (!speaking) return;
+    if (spIdx >= spQueue.length) { stopSpeak(); return; }
+    var u = new SpeechSynthesisUtterance(spQueue[spIdx++]);
+    u.lang = "zh-CN";
+    u.rate = 0.92;
+    u.pitch = 1;
+    u.onend = speakNext;
+    u.onerror = speakNext;
+    window.speechSynthesis.speak(u);
+  }
+  speakBtn.addEventListener("click", function () {
+    if (!canSpeak()) { alert("这个浏览器不支持朗读，换 Edge 或 Chrome 试试。"); return; }
+    if (speaking) { stopSpeak(); return; }
+    if (!cur.book) { alert("先点开一本书，再点朗读。"); return; }
+    var c = cur.book.chapters[cur.ch];
+    spQueue = c.p.slice();
+    spIdx = 0;
+    speaking = true;
+    speakBtn.classList.add("on");
+    speakBtn.textContent = "停下";
+    window.speechSynthesis.cancel();
+    speakNext();
+  });
+  window.addEventListener("pagehide", stopSpeak);
+
+  /* ---------- 地址里带书和回目：novels.html#sxwy/12 直接翻到那儿 ---------- */
+  function readHash() {
+    var m = (location.hash || "").match(/^#([A-Za-z0-9_-]+)(?:\/(\d+))?$/);
+    if (!m) return null;
+    var b = findBook(m[1]);
+    if (!b) return null;
+    return { book: b, ch: m[2] ? Math.min(Math.max(+m[2], 1), b.chapters.length) - 1 : 0 };
+  }
+  function writeHash() {
+    if (!cur.book) return;
+    var h = "#" + cur.book.id + "/" + (cur.ch + 1);
+    if (location.hash !== h) {
+      try { history.replaceState(null, "", h); } catch (e) { location.hash = h; }
+    }
+  }
+
+  /* ---------- 存进度 ---------- */
+  var saveTimer = null;
+  window.addEventListener("scroll", function () {
+    if (!cur.book) return;
+    if (saveTimer) return;
+    saveTimer = setTimeout(function () { saveTimer = null; savePos(); }, 600);
+  }, { passive: true });
+  window.addEventListener("pagehide", savePos);
+
+  /* ---------- 启动 ---------- */
+  try {
+    var s = localStorage.getItem(KEY_FS);
+    if (s !== null && FS[+s]) fsIdx = +s;
+  } catch (e) {}
+  applyFs();
+  renderShelf();
+  var h0 = readHash();
+  if (h0) openBook(h0.book, h0.ch, 0);
+
+  /* ---------- 回首页：本页是从首页另开出来的，先试着把自己关掉 ---------- */
+  var bh = document.getElementById("backHome");
+  if (bh) bh.addEventListener("click", function (e) {
+    e.preventDefault();
+    try { window.close(); } catch (err) {}
+    /* 浏览器不让关（比如本页是直接打开的），过一会儿自己跳回首页 */
+    setTimeout(function () { location.href = "elder-homepage.html"; }, 300);
+  });
+
+  window.addEventListener("hashchange", function () {
+    var h = readHash();
+    if (h && (!cur.book || cur.book.id !== h.book.id || cur.ch !== h.ch)) openBook(h.book, h.ch, 0);
+    else if (!h && cur.book) renderShelf();
+  });
+})();
+</script>
+</body>
+</html>
