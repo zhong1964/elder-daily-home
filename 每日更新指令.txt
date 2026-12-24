@@ -1,9 +1,13 @@
 【每日固定任务：更新「今日看什么」网站新闻】
 
-本任务在云端 Git 仓库副本中执行，适合云电脑模式定时运行。
+本任务在云电脑模式的云端 Git 仓库副本中定时运行（不依赖本机开机）。
 仓库地址：https://github.com/zhong1964/elder-daily-home.git（远端已配置推送凭据）
 云端仓库目录：/home/user/Doubao/chats/38461845809111042/elder-daily-home
-网站线上地址：https://zhong1964.github.io/elder-daily-home/
+内容唯一真源：GitHub 仓库 main 分支。你只需把内容 commit 并 push 到这里，
+  其余发布环节（当前对外旧站 app.workbuddy.host、GitHub Pages、EdgeOne 自动部署）
+  由另一端和平台自动完成，你不用访问、也不用校验那些网站地址。
+  GitHub Pages 地址 https://zhong1964.github.io/elder-daily-home/ 国内访问很慢，
+  不要用它做线上校验，以免超时误判。
 
 ========== 零、每次动手前的准备（必须做） ==========
 1) 进入仓库目录：cd /home/user/Doubao/chats/38461845809111042/elder-daily-home
@@ -26,7 +30,7 @@
   只认这几类：破坏性地震且已发布预警、暴雨/台风/寒潮红色预警、重大人员伤亡事故且官方已通报、
   全国性紧急政策或国家层面紧急通知。一般会议、人事、国际冲突细节、股市、明星、体育、传闻一律不认。
   若确有大事且 elder-extra.js 里还没有同一事件：在 items 最前面插入一条，加 urgent: true，
-  rev 用 YYYYMMDD-u1、u2 顺延（避开当天的 -0/-1/-2），校验后 commit 并 push，再查线上 rev。
+  rev 用 YYYYMMDD-u1、u2 顺延（避开当天的 -0/-1/-2），校验后 commit 并 push，按第八节校验远端 main。
   页面上标题前会自动出现红底「突发」两个字，顶上还会出红色提示条；
   urgent 只给真正的大事用，一天最多一两条，不许给普通新闻用。
 - 深夜 23:00 以后不用再更新，第二天早上那批补上就行。
@@ -136,13 +140,14 @@ c 只能是 hn/city/au/world/old。明显不适合老人看就换 idx=1；同名
    git add elder-extra.js index.html pictures.js images/
    git commit -m "新闻更新 YYYY-MM-DD HH:MM rev=YYYYMMDD-N"
    git push origin main
-   推送后 GitHub Pages 约 1~2 分钟自动生效。
-4) 校验线上：用 curl 取
-   https://zhong1964.github.io/elder-daily-home/elder-extra.js
-   和 https://zhong1964.github.io/elder-daily-home/index.html
-   确认线上 rev 等于本次写入的 rev、日期含今天。
-   推送失败可重试一次；仍失败就在更新记录.txt 写明"未发布上线"及原因，本地改动保留。
-5) 在 更新记录.txt 末尾追加一行：日期 时间 更新几条（注明 rev 与是否已发布上线）
+   推送成功后 GitHub 仓库 main 分支即为最新内容；对外旧站、GitHub Pages、EdgeOne
+   会自动同步，不用你再做任何发布操作。
+4) 校验推送结果（以 GitHub 仓库为准，不用 curl 访问 GitHub Pages 网页）：
+   git fetch origin main
+   比对 git rev-parse HEAD 与 git rev-parse origin/main，两者一致即推送成功；
+   再核对当前 elder-extra.js 的 rev 等于本次写入的 rev、日期含今天。
+   推送失败可重试一次；仍失败就在更新记录.txt 写明"未推送成功"及原因，本地改动保留。
+5) 在 更新记录.txt 末尾追加一行：日期 时间 更新几条（注明 rev 与是否已推送到 GitHub main）
 
 ========== 九、绝对不要碰的文件 ==========
 textbook.html、primary-chinese.js、edu-thoughts.js、columns.html、columns-data.js、
