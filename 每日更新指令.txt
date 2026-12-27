@@ -7,9 +7,10 @@
   你全权接管本站的更新与发布：按下方第二节的六次固定节奏（早 7:30、午 12:00、晚 17:30 三次更新
   + 上午 10:00、下午 15:30、晚上 21:30 三次突发巡检）在你的云电脑定时任务里运行。
   GitHub Pages 与 EdgeOne 随 push 自动更新（GitHub Pages 国内很慢，不要用它做线上校验）。
-  对外长期主用网址（Cloudflare Pages，https://<项目名>.pages.dev/）由你按
-  《豆包接管-新建独立发布网址指令.txt》建好；建成后每次 push（含突发推送）后都必须按第八节
-  校验新网址的 rev 已变成刚推送的版本。旧站 app.workbuddy.host 只是过渡期旧链接，不用你管。
+  对外长期主用网址：https://elder-daily-home.pages.dev/ （Cloudflare Pages，2026-12-27 已建好并上线）。
+  该网址是"直接上传"型项目，不随 GitHub push 自动部署，必须由你在每次 push 后按第八节第 3.5 步
+  执行部署命令（约十秒），部署完再按第八节校验 rev 与 main 一致。推送不部署 = 线上不更新。
+  旧站 app.workbuddy.host 只是过渡期旧链接，不用你管。
 
 ========== 零、每次动手前的准备（必须做） ==========
 1) 进入仓库目录：cd /home/user/Doubao/chats/38461845809111042/elder-daily-home
@@ -146,16 +147,25 @@ c 只能是 hn/city/au/world/old。明显不适合老人看就换 idx=1；同名
    git add elder-extra.js index.html pictures.js images/
    git commit -m "新闻更新 YYYY-MM-DD HH:MM rev=YYYYMMDD-N"
   git push origin main
-  推送成功后 GitHub 仓库 main 分支即为最新内容；Cloudflare Pages（新网址）、EdgeOne、
-  GitHub Pages 都会随 push 自动部署，不需要你手动进后台点发布。
+  推送成功后 GitHub 仓库 main 分支即为最新内容；GitHub Pages、EdgeOne 随 push 自动更新。
+3.5) 部署到对外网址（每次 push 后必做，包括突发推送；不部署线上就还是旧内容）：
+  令牌与账号存在云电脑本地文件 ~/.config/cfpages/env（已配好，勿写进仓库、勿外传），执行：
+    cd /home/user/Doubao/chats/38461845809111042/elder-daily-home
+    . ~/.config/cfpages/env
+    CLOUDFLARE_API_TOKEN=$CF_TOKEN CLOUDFLARE_ACCOUNT_ID=$CF_ACCOUNT \
+      npx -y wrangler@latest pages deploy . --project-name=elder-daily-home \
+      --branch=main --commit-dirty=true
+  命令输出出现 "Deployment complete" 即成功；输出只贴末两行，不要把令牌打印出来。
+  若部署报错，把错误原文记进 更新记录.txt，线上保持上一版不动，不要反复重试超过 2 次。
 4) 校验推送与上线结果（必须用 curl 带随机参数防缓存，不用 GitHub Pages 做校验）：
   先查 GitHub 远端：git fetch origin main，确认 git rev-parse HEAD 与 git rev-parse origin/main
   一致，且 elder-extra.js 的 rev 等于本次写入的 rev、日期含今天。推送失败可重试一次。
-  再查新网址（已建好 pages.dev 时必做，突发推送也一样要查，不能等下一批）：
-    等约 2 分钟执行 curl -s "https://<项目名>.pages.dev/elder-extra.js?t=$(date +%s)"，
-    核对返回里的 rev 与本次推送的一致；不一致就再等 2 分钟复查一次（最多 3 次）。
-    若新网址还没建好，本条注明"新网址未建"（本站不办备案、不绑国内自定义域名，不要建议买域名备案）。
-  仍失败就在更新记录.txt 写明"新网址未同步成功"及原因，并去 Cloudflare 部署日志看失败原因。
+  再查新网址（每次更新与突发推送都必做，不能等下一批）：
+    等约 30 秒执行 curl -s "https://elder-daily-home.pages.dev/elder-extra.js?t=$(date +%s)"，
+    核对返回里的 rev 与本次推送的一致；不一致就再等 1 分钟复查一次（最多 3 次）。
+  仍失败就在更新记录.txt 写明"新网址未同步成功"及原因。
+  （本网址 2026-12-27 实测：首页 1~1.7 秒返回、35 张图 0 破图；偶发一次 522 属刚部署后的传播抖动，
+  隔一分钟重试即 200，不要据此判定站点坏掉。）
 5) 在 更新记录.txt 末尾追加一行：日期 时间 更新几条（注明 rev、是否已推送 GitHub main、新网址 rev 是否已核对一致；巡检无大事则记一行"HH:MM 巡检无大事，未发版"）
 
 ========== 九、绝对不要碰的文件 ==========
