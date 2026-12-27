@@ -1,0 +1,12 @@
+# Cloudflare Pages 自定义响应头（2026-12-27 提速用）
+# 先给全站一个默认：内容每天更新三次，HTML 必须每次回源校验，不能长缓存
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+# 图片：文件名带日期/序号，内容不会变，可以长期缓存（重复打开几乎不再下载）
+/images/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 静态脚本：一天内内容稳定，缓存 1 小时；elder-extra.js 每天更新三次，保持短缓存
+/elder-extra.js
+  Cache-Control: public, max-age=60

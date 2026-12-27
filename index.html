@@ -1283,7 +1283,7 @@
               aria-label="清空已经填进去的股票代码">清除</button>
       </div>
       </div>
-      <img class="thumb" id="picStock" alt="">
+      <img class="thumb" id="picStock" alt="" loading="lazy" decoding="async">
     </div>
       </div>
 
@@ -1294,7 +1294,7 @@
     <a class="card k-health" id="pic-world-top" href="pictures.html" target="_blank" rel="noopener"
        title="点一下，打开图片世界看照片" aria-label="打开图片世界看照片">
       <div class="title">图片世界欣赏</div>
-      <img class="thumb" id="picHealth" alt="">
+      <img class="thumb" id="picHealth" alt="" loading="lazy" decoding="async">
     </a>
       </div>
 
@@ -1304,7 +1304,7 @@
        title="按年级和册次查小学课文" aria-label="打开小学课文">
       <div class="title">小学课文</div>
       <div class="sub">统编版语文 · 一至六年级 · 教育心语</div>
-      <img class="thumb" id="picTextbook" alt="">
+      <img class="thumb" id="picTextbook" alt="" loading="lazy" decoding="async">
     </a>
       </div>
 
@@ -1316,7 +1316,7 @@
       <div class="f-top3 f-game-slot" id="topGameSlot">
     <div class="card k-game" id="sec-game-top">
       <div class="f-btns" id="gameBtns"></div>
-      <img class="thumb" id="picGame" alt="">
+      <img class="thumb" id="picGame" alt="" loading="lazy" decoding="async">
     </div>
       </div>
 
@@ -2728,6 +2728,22 @@
       var arr = HINTS[k] || HINTS.story;
       return arr[(hintSeed(it.u) + (offset || 0)) % arr.length];
     }
+    /* 缩略图走近处才加载：滚到离屏幕还有 250px 时再取图，
+       首屏不再和下面几十条新闻抢带宽；没有 IntersectionObserver 的老浏览器直接加载 */
+    var picWatch = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var im = e.target;
+        picWatch.unobserve(im);
+        var s = im.getAttribute("data-src");
+        if (s) im.src = s;
+      });
+    }, { rootMargin: "250px 0px" }) : null;
+    function lazyPic(im) {
+      if (picWatch) { picWatch.observe(im); return; }
+      var s = im.getAttribute("data-src");
+      if (s) im.src = s;
+    }
     function makeRow(it) {
       var k = it.k || kindOf(it.s || "");
       var a = document.createElement("a");
@@ -2744,10 +2760,10 @@
         img.alt = "";
         img.setAttribute("aria-hidden", "true");
         img.referrerPolicy = "no-referrer";
-        img.loading = "lazy";
         img.decoding = "async";
         img.onerror = function () { this.style.display = "none"; };
-        img.src = it.img;
+        img.setAttribute("data-src", it.img);
+        lazyPic(img);
         a.appendChild(img);
       }
       var box = el("div", "f-txt");
