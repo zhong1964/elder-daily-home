@@ -3339,9 +3339,10 @@
         if (ageOf(it) <= 0) bigToday.push(it);
       });
       var bigRest = bigToday.length >= 4 ? bigToday : bigAll.filter(function (it) { return ageOf(it) <= 1; });
-      /* 新鲜的不够撑满一栏时，再把存货接在后面，别让这一栏只剩两三条 */
+      /* 新鲜的不够撑满一栏时，再把「带原文配图」的存货接在后面，
+         别让带图主列表里夹进纯文字行；无图老新闻仍由「今日速览」等栏目展示 */
       if (bigRest.length < 5) bigRest = bigRest.concat(bigAll.filter(function (it) {
-        return bigRest.indexOf(it) < 0;
+        return it.img && bigRest.indexOf(it) < 0;
       }));
       /* 顺序：先看今天的大事，再往下一条条慢慢翻 */
       addSection(host, "sec-big", "今 日 大 事", "国家大事、科技成就、和日子有关的新变化", bigRest);
