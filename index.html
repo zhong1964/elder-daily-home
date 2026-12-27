@@ -1789,14 +1789,14 @@
 
     function showDateTime() {
       var n = new Date();
-      /* 日期只显示「12月20日」，不再显示年份；星期用「周日」而不是「星期日」。
+      /* 日期只显示「12月20日」，不再显示年份；星期统一写成「星期日」，不用「周日」。
          桌面和手机都显示同一套中文月日，斜杠格式不再使用。 */
       document.getElementById("year").textContent = "";
       document.getElementById("today").textContent =
         (n.getMonth() + 1) + "月" + n.getDate() + "日";
       document.getElementById("dateSlash").textContent =
         (n.getMonth() + 1) + "月" + n.getDate() + "日";
-      document.getElementById("weekday").textContent = "周" + week[n.getDay()];
+      document.getElementById("weekday").textContent = "星期" + week[n.getDay()];
       document.getElementById("lunar").textContent = lunarText(n);
       /* 手机端农历只留「冬月初七」，不带“农历”两字 */
       document.getElementById("lunarM").textContent = lunarName(n);
@@ -2101,7 +2101,7 @@
     function weekOf(dateStr) {
       var p = (dateStr || "").split("/");
       if (p.length < 3) return "";
-      return ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][new Date(+p[0], +p[1] - 1, +p[2]).getDay()];
+      return ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"][new Date(+p[0], +p[1] - 1, +p[2]).getDay()];
     }
     function mdOf(dateStr) {
       var p = (dateStr || "").split("/");
