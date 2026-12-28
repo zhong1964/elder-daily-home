@@ -2845,21 +2845,39 @@
       var head = el("div", "sr-head", "今 日 速 览");
       head.appendChild(el("small", "", "点标题直接看 · 常换常新"));
       host.appendChild(head);
-      /* 速览＝没有原文配图的每日新闻的去处：主列表不摆它们，这里纯文字编号展示。
-         按「每批 12 条」轮换，主列表每换一次新（20 分钟）速览也跟着往后翻一批，
-         全轮换完再从头来，做到常换常新。 */
-      var noImg = [];
+      /* 速览＝纯文字编号榜，点标题直接看原文。挑条目的先后：
+         1) 今天的、上面栏目没摆过；2) 今天的（跟头条重一点也行，别拿前天的充今天）；
+         3) 还没摆过的存货；4) 全部每日条目。找不到 6 条就一级级往下退，
+         保证整栏不空，又不至于一上来就把前天的旧闻摆成「今日速览」。 */
+      var today = dateKey(), cand4 = [];
       feedPool.forEach(function (it) {
-        if (it._fresh && !it.img && !it.special && it.u && it.t && !flashKeys[it.u]) noImg.push(it);
+        if (!it._fresh || it.special || !it.u || !it.t || flashKeys[it.u]) return;
+        cand4.push({
+          it: it,
+          dup: !!drawnKeys[(it.t || "") + "|" + (it.u || "")],
+          today: String(it.day || "") === today
+        });
       });
-      if (!noImg.length) return;
+      var tiers = [
+        function (o) { return o.today && !o.dup; },
+        function (o) { return o.today; },
+        function (o) { return !o.dup; },
+        function (o) { return true; }
+      ];
+      var cand = [];
+      for (var ti = 0; ti < tiers.length; ti++) {
+        var pick = cand4.filter(tiers[ti]).map(function (o) { return o.it; });
+        if (pick.length >= 6) { cand = pick; break; }
+        if (pick.length > cand.length) cand = pick;
+      }
+      if (!cand.length) return;
       /* 按时间分批：每 20 分钟自然往后翻一批，不用点刷新也会换新 */
       var step = Math.floor(Date.now() / (20 * 60000));
-      var perPage = 12, total = noImg.length;
+      var perPage = 12, total = cand.length;
       var pageCount = Math.ceil(total / perPage);
       var start = ((step % pageCount) * perPage) % total;
       for (var n = 0; n < Math.min(perPage, total); n++) {
-        var it = noImg[(start + n) % total];
+        var it = cand[(start + n) % total];
         var a = document.createElement("a");
         a.className = "sr-item" + (n < 3 ? " top" + (n + 1) : "");
         a.href = it.u;
